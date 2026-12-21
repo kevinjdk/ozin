@@ -17,7 +17,11 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}      # PORT es la variable que fijan las plataformas de contenedores
+  compression:
+    enabled: true
+    # Solo archivos públicos de la web: comprimir respuestas con datos privados facilita ataques como BREACH
+    mime-types: text/html,text/css,text/javascript,application/javascript,image/svg+xml
   error:
     include-stacktrace: never
 
