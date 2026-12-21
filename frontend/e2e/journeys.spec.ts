@@ -16,6 +16,22 @@ function calendarDay(page: Page, day: number): Locator {
   return page.locator('button.calendar__day:not(.calendar__day--outside)', { hasText: new RegExp(`^\\s*${day}\\s*$`) });
 }
 
+test('la web carga todos sus archivos, incluida la fuente de los iconos', async ({ page }) => {
+  const failed: string[] = [];
+  page.on('response', (response) => {
+    if (response.status() >= 400 && !response.url().includes('/api/')) {
+      failed.push(`${response.status()} ${response.url()}`);
+    }
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: salon.serviceName })).toBeVisible();
+
+  // fonts.load devuelve una lista vacía o falla si el navegador no pudo obtener la fuente.
+  expect(await page.evaluate(async () => (await document.fonts.load('16px primeicons')).length)).toBeGreaterThan(0);
+  expect(failed).toEqual([]);
+});
+
 test('un visitante se registra a mitad de la reserva, sin perder lo elegido, y reserva', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: salon.serviceName })).toBeVisible();

@@ -3,7 +3,7 @@ import { APIRequestContext, expect, Page } from '@playwright/test';
 export const PASSWORD = 'Segura123';
 const ADMIN_EMAIL = process.env['OZIN_ADMIN_EMAIL'] ?? 'admin@ozin.test';
 const ADMIN_PASSWORD = process.env['OZIN_ADMIN_PASSWORD'] ?? 'Verificacion123';
-const API = 'http://localhost:8080/api/v1';
+const API = `${process.env['E2E_BASE_URL'] ?? 'http://localhost:8080'}/api/v1`;
 const ALL_DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
 export interface Salon {
