@@ -1,0 +1,14 @@
+# Solo entra en la imagen lo necesario para compilar; nunca secretos ni artefactos locales.
+*
+!frontend
+!backend
+**/.env*
+**/node_modules
+**/dist
+**/.angular
+**/target
+**/test-results
+**/playwright-report
+**/*.log
+backend/**/src/test
+frontend/e2e

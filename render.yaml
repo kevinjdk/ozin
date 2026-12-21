@@ -1,0 +1,30 @@
+# Servicio gratuito en Render: https://render.com/docs/blueprint-spec
+# La base de datos está en Neon, porque el PostgreSQL gratuito de Render se borra a los 30 días.
+# Guía paso a paso: docs/deployment.md
+services:
+  - type: web
+    name: ozin
+    runtime: docker
+    plan: free
+    region: virginia             # La misma zona que la base de datos (aws-us-east-1)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: checksPass  # Solo se despliega main cuando el CI termina en verde
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: OZIN_JWT_SECRET
+        generateValue: true
+      # Render pide estos valores al crear el servicio; nunca se guardan en el repositorio.
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: OZIN_ADMIN_EMAIL
+        sync: false
+      - key: OZIN_ADMIN_PASSWORD
+        sync: false
