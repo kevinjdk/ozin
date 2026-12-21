@@ -1,0 +1,19 @@
+# Ajustes para el plan gratuito de Render con la base de datos en Neon (ADR-0009, docs/deployment.md).
+# Se activa con SPRING_PROFILES_ACTIVE=render.
+server:
+  # Render termina el HTTPS en su proxy. «native» solo acepta las cabeceras X-Forwarded-* que añade un proxy de red
+  # interna, para que nadie pueda falsear su IP y saltarse el límite de intentos de inicio de sesión.
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0          # Sin conexiones ociosas, Neon puede suspender la base y no gasta horas gratuitas
+      idle-timeout: 60000      # ms
+      keepalive-time: 0
+
+ozin:
+  security:
+    allowed-origins: ${RENDER_EXTERNAL_URL}
+    bcrypt-strength: 10        # Con 0,1 CPU, el coste 12 tarda más de 6 s por inicio de sesión. OWASP pide 10 o más

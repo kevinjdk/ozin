@@ -12,7 +12,24 @@ y a los administradores controlar servicios, horarios y estilistas.
 El proyecto está construido con **arquitectura hexagonal**, **principios SOLID** y **TDD**, con foco en la
 calidad, la seguridad y la mantenibilidad propias de un sistema empresarial.
 
-> 🚧 En desarrollo. Ver la [hoja de ruta](#hoja-de-ruta). Las notificaciones todavía solo se registran en el log.
+![Agenda del salón: calendario con los días que tienen citas en rojo y las citas del día separadas por hora](docs/images/agenda.png)
+
+| Reserva del cliente | Horario de un estilista |
+|---|---|
+| ![Selección de día y hora con los horarios disponibles](docs/images/reserva.png) | ![Editor del horario semanal con la pausa de mediodía](docs/images/horario.png) |
+
+## Qué hace
+
+- **Clientes:** eligen servicio, estilista y horario libre, y cancelan hasta 1 hora antes. Pueden empezar a reservar sin cuenta y
+  registrarse a mitad del proceso sin perder lo elegido.
+- **Estilistas:** ven su mes en un calendario y registran si el cliente asistió.
+- **Administradores:** gestionan servicios, estilistas, horarios, pausas y ausencias, y ven la agenda de todo el salón.
+
+Dos personas no pueden reservar el mismo horario, aunque confirmen a la vez: lo impiden el dominio y una restricción `EXCLUDE` de
+PostgreSQL, y se prueba con reservas simultáneas en
+[BookingConcurrencyTests](backend/ozin-bootstrap/src/test/java/com/ozin/BookingConcurrencyTests.java).
+
+> Las notificaciones por correo todavía solo se registran en el log. Ver la [hoja de ruta](#hoja-de-ruta).
 
 ## Seguridad
 
@@ -44,7 +61,10 @@ ozin/
 │   ├── ozin-infrastructure/  Adaptadores: REST, JPA, seguridad, email
 │   └── ozin-bootstrap/       Arranque de Spring Boot, configuración y migraciones
 ├── frontend/                 Angular + PrimeNG
-└── docs/                     Requisitos, arquitectura y ADRs
+├── docs/                     Requisitos, arquitectura, ADRs y despliegue
+├── scripts/                  Datos de demostración
+├── Dockerfile                Imagen de producción: web y API juntas
+└── render.yaml               Definición del servicio en Render
 ```
 
 Las dependencias apuntan siempre hacia el dominio. Se garantizan **al compilar** (módulos Maven)
@@ -55,6 +75,7 @@ y **en los tests** (ArchUnit).
 - [Reglas de negocio](docs/requirements/business-rules.md)
 - [Historias de usuario](docs/requirements/user-stories.md)
 - [Decisiones de arquitectura (ADRs)](docs/adr/README.md)
+- [Despliegue](docs/deployment.md)
 
 ## Cómo ejecutarlo
 
@@ -96,7 +117,9 @@ cd frontend && npx playwright install chromium && npm run e2e
 - [x] **Fase 3:** persistencia (JPA + Flyway) y API REST
 - [x] **Fase 4:** seguridad (JWT, roles)
 - [x] **Fase 5:** frontend (reserva, panel de cliente, estilista y admin)
-- [ ] **Fase 6:** despliegue y SonarCloud
+- [ ] **Fase 6:** imagen de Docker y despliegue en Render y Neon
+- [ ] **Fase 7:** notificaciones por correo
+- [ ] **Fase 8:** análisis de calidad con SonarCloud
 
 ## Autor
 

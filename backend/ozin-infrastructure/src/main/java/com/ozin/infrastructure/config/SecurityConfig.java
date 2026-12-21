@@ -37,7 +37,8 @@ import java.util.List;
 /**
  * Autenticación y permisos por ruta (ADR-0004).
  *
- * <p>Todo lo que no aparece aquí queda denegado: un endpoint nuevo sin regla no puede quedar abierto por descuido.
+ * <p>Toda ruta del backend que no aparece aquí queda denegada: un endpoint nuevo sin regla no puede quedar
+ * abierto por descuido.
  * Los permisos que dependen de a quién pertenece un recurso se comprueban en los casos de uso.
  */
 @Configuration(proxyBeanMethods = false)
@@ -47,6 +48,7 @@ public class SecurityConfig {
     private static final String ADMIN = "ADMIN";
     private static final String STYLIST = "STYLIST";
     private static final String CUSTOMER = "CUSTOMER";
+    private static final String[] BACKEND_ROUTES = {"/api/**", "/actuator/**", "/v3/**", "/swagger-ui/**"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -79,6 +81,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments/*/complete",
                                 "/api/v1/appointments/*/no-show").hasAnyRole(STYLIST, ADMIN)
 
+                        // Fuera de las rutas del backend solo hay archivos públicos: la web de Angular (ADR-0009).
+                        .requestMatchers(BACKEND_ROUTES).denyAll()
+                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/**").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
